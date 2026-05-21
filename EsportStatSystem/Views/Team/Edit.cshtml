@@ -1,0 +1,633 @@
+﻿@model PubgTournament.Models.Team
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Team - PUBG Tournament</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --bg-primary: #0E0E0E;
+            --bg-secondary: #1A1A1A;
+            --primary-accent: #D4AF37;
+            --secondary-accent: #FF4500;
+            --highlight: #00FFC6;
+            --text-primary: #FFFFFF;
+            --text-secondary: #CCCCCC;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Roboto', sans-serif;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255, 69, 0, 0.1) 0%, transparent 50%), radial-gradient(circle at 40% 80%, rgba(0, 255, 198, 0.05) 0%, transparent 50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            border: 2px solid var(--primary-accent);
+            padding: 40px;
+            width: 100%;
+            max-width: 700px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+            .form-container::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: linear-gradient(135deg, var(--primary-accent), var(--highlight));
+                opacity: 0.05;
+                z-index: -1;
+            }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .main-title {
+            font-family: 'Bebas Neue', cursive;
+            font-size: clamp(2rem, 4vw, 3rem);
+            background: linear-gradient(45deg, var(--primary-accent), var(--highlight));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+        }
+
+        .subtitle {
+            font-family: 'Oswald', sans-serif;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .team-id {
+            background: var(--bg-primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: var(--primary-accent);
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .divider {
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-accent), var(--highlight));
+            margin: 0 auto;
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            display: block;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--primary-accent);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px 20px;
+            background: var(--bg-primary);
+            border: 2px solid var(--bg-secondary);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'Roboto', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+            .form-control:focus {
+                border-color: var(--primary-accent);
+                box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+                background: rgba(26, 26, 26, 0.8);
+            }
+
+            .form-control::placeholder {
+                color: var(--text-secondary);
+                opacity: 0.7;
+            }
+
+        .current-logo-section {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--bg-secondary);
+        }
+
+        .current-logo-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .current-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 3px solid var(--primary-accent);
+            position: relative;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+            .current-logo img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .current-logo .no-logo {
+                color: var(--primary-accent);
+                font-size: 3rem;
+            }
+
+        .logo-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .logo-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: rgba(0, 255, 198, 0.2);
+            color: var(--highlight);
+            border: 1px solid var(--highlight);
+        }
+
+        .status-none {
+            background: rgba(255, 69, 0, 0.2);
+            color: var(--secondary-accent);
+            border: 1px solid var(--secondary-accent);
+        }
+
+        .logo-details {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            background: var(--bg-primary);
+            border: 2px dashed var(--primary-accent);
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .file-input-wrapper:hover {
+                border-color: var(--highlight);
+                background: rgba(0, 255, 198, 0.05);
+            }
+
+            .file-input-wrapper.has-file {
+                border-style: solid;
+                background: rgba(212, 175, 55, 0.1);
+            }
+
+        .file-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-input-content {
+            pointer-events: none;
+        }
+
+        .file-icon {
+            font-size: 2.5rem;
+            color: var(--primary-accent);
+            margin-bottom: 10px;
+        }
+
+        .file-text {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .file-subtext {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .file-name {
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            color: var(--highlight);
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .preview-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--bg-primary);
+            border-radius: 12px;
+            border: 1px solid var(--bg-secondary);
+            display: none;
+        }
+
+        .preview-title {
+            font-family: 'Oswald', sans-serif;
+            color: var(--primary-accent);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .team-preview {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            border: 1px solid var(--primary-accent);
+        }
+
+        .preview-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            border: 2px solid var(--primary-accent);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-primary);
+        }
+
+            .preview-logo img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .preview-logo i {
+                font-size: 1.5rem;
+                color: var(--primary-accent);
+            }
+
+        .preview-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.3rem;
+            color: var(--text-primary);
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-accent), #B8941F);
+            color: var(--bg-primary);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 30px rgba(212, 175, 55, 0.5);
+                color: var(--bg-primary);
+            }
+
+        .btn-secondary {
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            border: 2px solid var(--bg-primary);
+        }
+
+            .btn-secondary:hover {
+                background: var(--bg-secondary);
+                color: var(--text-primary);
+                text-decoration: none;
+                border-color: var(--text-secondary);
+            }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #DC3545, #B02A37);
+            color: white;
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.3);
+        }
+
+            .btn-danger:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 30px rgba(220, 53, 69, 0.5);
+                color: white;
+                text-decoration: none;
+            }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .form-container
+
+        {
+            padding: 30px 20px;
+            margin: 10px;
+        }
+
+        .current-logo-wrapper {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .current-logo {
+            width: 100px;
+            height: 100px;
+        }
+
+        .btn-container {
+            flex-direction: column;
+        }
+
+        .btn {
+            min-width: auto;
+        }
+
+        .team-preview {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        }
+
+        @@media (max-width: 480px) {
+            .form-container
+
+        {
+            padding: 25px 15px;
+        }
+
+        .file-input-wrapper {
+            padding: 20px 15px;
+        }
+
+        .file-icon {
+            font-size: 2rem;
+        }
+
+        .current-logo {
+            width: 80px;
+            height: 80px;
+        }
+
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-accent);
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--highlight);
+            }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <div class="header-section">
+            <h1 class="main-title">
+                <i class="fas fa-edit"></i> Edit Team
+            </h1>
+            <p class="subtitle">Update your team information</p>
+            <div class="team-id">Team ID: #@Model.Id</div>
+            <div class="divider"></div>
+        </div>
+
+        <form asp-action="Edit" enctype="multipart/form-data" id="teamForm">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-users"></i>
+                    Team Name
+                </label>
+                <input asp-for="Name"
+                       class="form-control"
+                       placeholder="Enter team name"
+                       required
+                       id="teamName" />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-image"></i>
+                    Current Logo
+                </label>
+                <div class="current-logo-section">
+                    <div class="current-logo-wrapper">
+                        <div class="current-logo" id="currentLogo">
+                            @if (!string.IsNullOrEmpty(Model.LogoPath))
+                            {
+                                <img src="@Model.LogoPath" alt="@Model.Name" />
+                            }
+                            else
+                            {
+                                <i class="fas fa-shield-alt no-logo"></i>
+                            }
+                        </div>
+                        <div class="logo-info">
+                            <div class="logo-status">
+                                @if (!string.IsNullOrEmpty(Model.LogoPath))
+                                {
+                                    <i class="fas fa-check-circle" style="color: var(--highlight);"></i>
+                                    <span>Logo Active</span>
+                                    <span class="status-badge status-active">UPLOADED</span>
+                                }
+                                else
+                                {
+                                    <i class="fas fa-exclamation-triangle" style="color: var(--secondary-accent);"></i>
+                                    <span>No Logo</span>
+                                    <span class="status-badge status-none">NOT SET</span>
+                                }
+                            </div>
+                            <div class="logo-details">
+                                @if (!string.IsNullOrEmpty(Model.LogoPath))
+                                {
+                                    <div>Current logo is being displayed</div>
+                                    <div>Upload a new image to replace it</div>
+                                }
+                                else
+                                {
+                                    <div>No logo currently set for this team</div>
+                                    <div>Upload an image to set team logo</div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-upload"></i>
+                    Change Logo
+                </label>
+                <div class="file-input-wrapper" id="fileWrapper">
+                    <input type="file"
+                           name="LogoFile"
+                           class="file-input"
+                           accept="image/*"
+                           id="logoFile" />
+                    <div class="file-input-content">
+                        <div class="file-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <div class="file-text">Click to upload new logo</div>
+                        <div class="file-subtext">PNG, JPG, GIF up to 5MB (Leave empty to keep current logo)</div>
+                    </div>
+                </div>
+                <div id="fileName" class="file-name" style="display: none;">
+                    <i class="fas fa-file-image"></i>
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="preview-section" id="previewSection">
+                <div class="preview-title">
+                    <i class="fas fa-eye"></i>
+                    Updated Preview
+                </div>
+                <div class="team-preview" id="teamPreview">
+                    <div class="preview-logo" id="previewLogo">
+                        @if (!string.IsNullOrEmpty(Model.LogoPath))
+                        {
+                            <img src="@Model.LogoPath" alt="@Model.Name" />
+                        }
+                        else
+                        {
+                            <i class="fas fa-shield-alt"></i>
+                        }
+                    </div>
+                    <div class="preview-name" id="previewName">@Model.Name</div>
+                </div>
+            </div>
+
+            <div class="btn-container">
+                <button type="submit" class="btn btn-primary" id="updateBtn">
+                    <i class="fas fa-save"></i>
+                    Update Team
+                </button>
+                <a href="javascript:history.back()" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Cancel
+                </a>
+                <button type="button" class="btn btn-danger" onclick="confirmReset()">
+                    <i class="fas fa-undo"></i>
+                    Reset Changes
+                </button>
+            </div>
+        </form>
+    </div>
+
+    
+                   
+</body>
+</html>

@@ -1,0 +1,19 @@
+﻿@model PubgTournament.Models.Match
+
+@{
+    ViewData["Title"] = "Delete Match";
+}
+
+<h2>Delete Match</h2>
+
+<h4>Are you sure you want to delete this match?</h4>
+<div>
+    <strong>Round Number:</strong> @Model.RoundNumber
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <br />
+    <input type="submit" value="Delete" class="btn btn-danger" />
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

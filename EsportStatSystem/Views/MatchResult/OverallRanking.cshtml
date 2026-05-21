@@ -1,0 +1,810 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Overall Tournament Ranking";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0E0E0E 0%, #1A1A1A 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #FFFFFF;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: auto;
+        }
+
+            /* Animated Background Pattern */
+            body::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle at 25% 75%, rgba(212, 175, 55, 0.15) 0%, transparent 50%), radial-gradient(circle at 75% 25%, rgba(255, 69, 0, 0.15) 0%, transparent 50%), radial-gradient(circle at 50% 50%, rgba(0, 255, 198, 0.08) 0%, transparent 50%);
+                animation: backgroundShift 20s ease-in-out infinite;
+                z-index: -1;
+            }
+
+        @@keyframes backgroundShift {
+            0%, 100% {
+                transform: scale(1) rotate(0deg);
+            }
+
+            50% {
+                transform: scale(1.1) rotate(5deg);
+            }
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Championship Header */
+        .championship-header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+            padding: 40px 0;
+        }
+
+            .championship-header::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 200px;
+                height: 4px;
+                background: linear-gradient(90deg, transparent, #D4AF37, #FF4500, #D4AF37, transparent);
+                border-radius: 2px;
+            }
+
+            .championship-header::after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 200px;
+                height: 4px;
+                background: linear-gradient(90deg, transparent, #D4AF37, #FF4500, #D4AF37, transparent);
+                border-radius: 2px;
+            }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .pubg-logo {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(45deg, #D4AF37, #FF4500, #00FFC6);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: bold;
+            color: #0E0E0E;
+            text-shadow: none;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.5), 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @@keyframes logoFloat {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .tournament-title {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #D4AF37 0%, #FF4500 50%, #00FFC6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 50px rgba(212, 175, 55, 0.8);
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+
+        @@keyframes titleGlow {
+            from {
+                filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.5));
+            }
+
+            to {
+                filter: drop-shadow(0 0 40px rgba(212, 175, 55, 0.9));
+            }
+        }
+
+        .tournament-subtitle {
+            font-size: 1.8rem;
+            color: #CCCCCC;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Controls Section */
+        .controls-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 30px;
+            padding: 30px;
+            background: rgba(26, 26, 26, 0.8);
+            border-radius: 20px;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .tournament-stats {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px 25px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(255, 69, 0, 0.1));
+            border-radius: 15px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #D4AF37;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #CCCCCC;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .download-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #FF4500 0%, #D4AF37 100%);
+            color: #FFFFFF;
+            border: none;
+            padding: 18px 35px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(255, 69, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .download-btn::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .download-btn:hover::before {
+                left: 100%;
+            }
+
+            .download-btn:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 15px 40px rgba(255, 69, 0, 0.6);
+                background: linear-gradient(135deg, #D4AF37 0%, #FF4500 100%);
+            }
+
+            .download-btn:active {
+                transform: translateY(-2px);
+            }
+
+        /* Main Ranking Table */
+        .ranking-container {
+            background: rgba(26, 26, 26, 0.95);
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5), 0 0 60px rgba(212, 175, 55, 0.1);
+            border: 3px solid rgba(212, 175, 55, 0.2);
+            position: relative;
+        }
+
+            .ranking-container::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 6px;
+                background: linear-gradient(90deg, #D4AF37, #FF4500, #00FFC6, #FF4500, #D4AF37);
+                animation: gradientShift 3s ease-in-out infinite;
+            }
+
+        @@keyframes gradientShift {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .table-header {
+            background: linear-gradient(135deg, #1A1A1A 0%, #0E0E0E 100%);
+            padding: 30px 0;
+            text-align: center;
+            border-bottom: 4px solid #D4AF37;
+        }
+
+            .table-header h2 {
+                color: #D4AF37;
+                font-size: 2.5rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 3px;
+                margin: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 20px;
+            }
+
+        #rankingTable {
+            width: 100%;
+            border-collapse: collapse;
+            background: transparent;
+        }
+
+            #rankingTable thead th {
+                background: linear-gradient(135deg, #2A2A2A 0%, #1A1A1A 100%);
+                color: #D4AF37;
+                padding: 25px 20px;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 2px;
+                font-size: 1.1rem;
+                border-bottom: 3px solid #D4AF37;
+                position: sticky;
+                top: 0;
+                z-index: 10;
+                text-align: center;
+            }
+
+            #rankingTable tbody tr {
+                transition: all 0.4s ease;
+                border-bottom: 2px solid rgba(212, 175, 55, 0.1);
+                position: relative;
+            }
+
+                #rankingTable tbody tr:hover {
+                    background: linear-gradient(90deg, rgba(0, 255, 198, 0.15) 0%, rgba(212, 175, 55, 0.1) 100%);
+                    transform: scale(1.02);
+                    z-index: 2;
+                    box-shadow: 0 10px 30px rgba(0, 255, 198, 0.3);
+                }
+
+                /* Top 3 Special Styling */
+                #rankingTable tbody tr:nth-child(1) {
+                    background: linear-gradient(90deg, rgba(212, 175, 55, 0.25) 0%, transparent 100%);
+                    border-left: 6px solid #D4AF37;
+                    box-shadow: inset 0 0 20px rgba(212, 175, 55, 0.2);
+                }
+
+                #rankingTable tbody tr:nth-child(2) {
+                    background: linear-gradient(90deg, rgba(192, 192, 192, 0.15) 0%, transparent 100%);
+                    border-left: 6px solid #C0C0C0;
+                    box-shadow: inset 0 0 20px rgba(192, 192, 192, 0.1);
+                }
+
+                #rankingTable tbody tr:nth-child(3) {
+                    background: linear-gradient(90deg, rgba(205, 127, 50, 0.15) 0%, transparent 100%);
+                    border-left: 6px solid #CD7F32;
+                    box-shadow: inset 0 0 20px rgba(205, 127, 50, 0.1);
+                }
+
+            #rankingTable td {
+                padding: 25px 20px;
+                text-align: center;
+                font-weight: 600;
+                font-size: 1.1rem;
+            }
+
+        .rank-cell {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #D4AF37;
+            position: relative;
+            min-width: 100px;
+        }
+
+            .rank-cell::after {
+                content: '';
+                position: absolute;
+                right: 10px;
+                top: 50%;
+                transform: translateY(-50%);
+                width: 3px;
+                height: 70%;
+                background: linear-gradient(to bottom, #D4AF37, #FF4500);
+                border-radius: 2px;
+            }
+
+        .team-cell {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            justify-content: flex-start;
+            text-align: left;
+            min-width: 200px;
+        }
+
+        .team-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #D4AF37, #FF4500, #00FFC6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: #0E0E0E;
+            text-transform: uppercase;
+            font-size: 18px;
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+            flex-shrink: 0;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .team-name {
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #FFFFFF;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .stats-cell {
+            font-weight: 700;
+            color: #CCCCCC;
+            position: relative;
+        }
+
+        .kills-stat {
+            background: linear-gradient(135deg, #00FFC6, #0088AA);
+            color: #0E0E0E;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            display: inline-block;
+            min-width: 70px;
+            box-shadow: 0 4px 15px rgba(0, 255, 198, 0.3);
+        }
+
+        .points-stat {
+            background: linear-gradient(135deg, #FF4500, #D4AF37);
+            color: #FFFFFF;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            display: inline-block;
+            min-width: 80px;
+            box-shadow: 0 4px 15px rgba(255, 69, 0, 0.3);
+        }
+
+        .total-points {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #00FFC6;
+            text-shadow: 0 0 20px rgba(0, 255, 198, 0.8);
+            background: linear-gradient(135deg, rgba(0, 255, 198, 0.1), rgba(0, 255, 198, 0.05));
+            padding: 15px 25px;
+            border-radius: 20px;
+            border: 2px solid rgba(0, 255, 198, 0.3);
+        }
+
+        .chicken-dinners {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.8));
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Responsive Design */
+        @@media (max-width: 1400px) {
+            .container {
+                padding: 20px;
+            }
+
+            .tournament-title {
+                font-size: 3rem;
+            }
+        }
+
+        @@media (max-width: 1024px) {
+            .controls-section {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+
+            .tournament-stats {
+                justify-content: center;
+            }
+
+            #rankingTable {
+                font-size: 0.9rem;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .tournament-title {
+                font-size: 2.5rem;
+                letter-spacing: 2px;
+            }
+
+            .logo-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .team-cell {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .team-logo {
+                width: 50px;
+                height: 50px;
+                font-size: 16px;
+            }
+
+            #rankingTable td,
+            #rankingTable th {
+                padding: 15px 10px;
+                font-size: 0.9rem;
+            }
+
+            .rank-cell {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Loading States */
+        .loading-state {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #00FFC6;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @@keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .success-state {
+            color: #00FFC6;
+            animation: successPulse 0.5s ease-in-out;
+        }
+
+        @@keyframes successPulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Championship Header -->
+        <header class="championship-header">
+            <div class="logo-container">
+                <div class="pubg-logo">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div>
+                    <h1 class="tournament-title">Bro League Season 1</h1>
+                    <p class="tournament-subtitle">Ultimate Championship Rankings</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Controls Section -->
+        <div class="controls-section">
+            <div class="tournament-stats">
+                <div class="stat-item">
+                    <span class="stat-value">@Model.Count()</span>
+                    <span class="stat-label">Teams</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">@Model.Sum(x => x.TotalKills)</span>
+                    <span class="stat-label">Total Kills</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">@Model.Sum(x => x.ChickenDinners)</span>
+                    <span class="stat-label">Chicken Dinners</span>
+                </div>
+            </div>
+
+            <div class="download-controls">
+                <button id="downloadImage" class="download-btn">
+                    <i class="fas fa-image"></i>
+                    <span>Download as Image</span>
+                </button>
+                <button id="downloadHTML" class="download-btn">
+                    <i class="fas fa-file-code"></i>
+                    <span>Download as HTML</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Ranking Table -->
+        <div class="ranking-container">
+            <div class="table-header">
+                <h2>
+                    <i class="fas fa-crown"></i>
+                    Overall Tournament Rankings
+                    <i class="fas fa-medal"></i>
+                </h2>
+            </div>
+
+            <table id="rankingTable">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-hashtag"></i> Rank</th>
+                        <th><i class="fas fa-users"></i> Team</th>
+                        <th><i class="fas fa-crosshairs"></i> Total Kills</th>
+                        <th><i class="fas fa-star"></i> Placement Points</th>
+                        <th><i class="fas fa-fire"></i> Kill Points</th>
+                        <th><i class="fas fa-trophy"></i> Total Points</th>
+                        <th><i class="fas fa-drumstick-bite"></i> Chicken Dinners</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        var rank = 1;
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="rank-cell">
+                                    @if (rank == 1)
+                                    {
+                                        <i class="fas fa-crown" style="color: #D4AF37; margin-right: 8px;"></i>
+                                    }
+                                    else if (rank == 2)
+                                    {
+                                        <i class="fas fa-medal" style="color: #C0C0C0; margin-right: 8px;"></i>
+                                    }
+                                    else if (rank == 3)
+                                    {
+                                        <i class="fas fa-award" style="color: #CD7F32; margin-right: 8px;"></i>
+                                    }
+                                    #@rank
+                                </td>
+                                <td class="team-cell">
+                                    <div class="team-logo">
+                                        @item.Team.Name.Substring(0, Math.Min(2, item.Team.Name.Length))
+                                    </div>
+                                    <span class="team-name">@item.Team.Name</span>
+                                </td>
+                                <td class="stats-cell">
+                                    <span class="kills-stat">@item.TotalKills</span>
+                                </td>
+                                <td class="stats-cell">
+                                    <span class="points-stat">@item.TotalPlacementPoints</span>
+                                </td>
+                                <td class="stats-cell">
+                                    <span class="points-stat">@item.TotalKillPoints</span>
+                                </td>
+                                <td class="total-points">@item.TotalPoints</td>
+                                <td class="stats-cell">
+                                    <span class="chicken-dinners">
+                                        @for (int i = 0; i < item.ChickenDinners; i++)
+                                        {
+                                            <span>🍗</span>
+                                        }
+                                        @if (item.ChickenDinners == 0)
+                                        {
+                                            <span style="color: #666; font-size: 1.2rem;">-</span>
+                                        }
+                                    </span>
+                                </td>
+                            </tr>
+                            rank++;
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer-info" style="text-align: center; margin-top: 40px; padding: 30px; background: rgba(26, 26, 26, 0.5); border-radius: 20px; color: #CCCCCC;">
+            <p><i class="fas fa-calendar-alt"></i> Last Updated: @DateTime.Now.ToString("dd MMM yyyy, HH:mm")</p>
+            <p><i class="fas fa-gamepad"></i> Bro League Season 1 Championship • Professional Tournament Rankings</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        document.getElementById("downloadImage").addEventListener("click", function () {
+            // jis container ka screenshot lena hai
+            const element = document.querySelector(".ranking-container");
+
+            html2canvas(element, {
+                backgroundColor: null, // transparent background
+                scale: 2 // better quality
+            }).then(canvas => {
+                // PNG banake download link banana
+                const link = document.createElement("a");
+                link.download = "tournament_ranking.png";
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            });
+
+        });
+                        document.getElementById("downloadHTML").addEventListener("click", function () {
+            const rankingHTML = document.querySelector(".ranking-container").outerHTML;
+
+            // Modern Stylish CSS
+            const styles = `
+                <style>
+                    body {
+                        font-family: 'Segoe UI', sans-serif;
+                        background: linear-gradient(135deg, #1e1e1e, #2a2a2a);
+                        color: #fff;
+                        margin: 0;
+                        padding: 20px;
+                        display: flex;
+                        justify-content: center;
+                    }
+                    .ranking-container {
+                        background: rgba(34, 34, 34, 0.95);
+                        padding: 20px;
+                        border-radius: 15px;
+                        box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+                        max-width: 1000px;
+                        width: 100%;
+                    }
+                    .table-header h2 {
+                        text-align: center;
+                        font-size: 1.8rem;
+                        color: #FFD700;
+                        margin-bottom: 20px;
+                    }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        overflow: hidden;
+                        border-radius: 10px;
+                    }
+                    thead {
+                        background: #FFD700;
+                        color: #000;
+                    }
+                    th, td {
+                        padding: 12px 15px;
+                        text-align: center;
+                        border-bottom: 1px solid rgba(255,255,255,0.1);
+                    }
+                    tbody tr:nth-child(even) {
+                        background: rgba(255, 255, 255, 0.05);
+                    }
+                    tbody tr:hover {
+                        background: rgba(255, 215, 0, 0.15);
+                        transition: 0.3s;
+                    }
+                    .rank-cell i {
+                        margin-right: 5px;
+                    }
+                    .team-cell {
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                    }
+                    .team-logo {
+                        background: #FFD700;
+                        color: #000;
+                        font-weight: bold;
+                        padding: 5px 10px;
+                        border-radius: 5px;
+                        font-size: 0.9rem;
+                    }
+                    .total-points {
+                        font-weight: bold;
+                        color: #FFD700;
+                    }
+                </style>
+            `;
+
+            // Final HTML document
+            const fullHTML = `
+                <html>
+                    <head>
+                        <meta charset="UTF-8">
+                        <title>Ranking Table</title>
+                        ${styles}
+                        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+                    </head>
+                    <body>
+                        ${rankingHTML}
+                    </body>
+                </html>
+            `;
+
+            const blob = new Blob([fullHTML], { type: "text/html" });
+            const link = document.createElement("a");
+            link.download = "ranking_table.html";
+            link.href = URL.createObjectURL(blob);
+            link.click();
+        });``
+    </script>
+</body>
+</html>

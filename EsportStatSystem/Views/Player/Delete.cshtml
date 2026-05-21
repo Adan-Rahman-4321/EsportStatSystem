@@ -1,0 +1,321 @@
+﻿@model PubgTournament.Models.Player
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Player - PUBG Tournament</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue:wght@400&family=Oswald:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0E0E0E 0%, #1A1A1A 100%);
+            color: #FFFFFF;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+            /* Background Effect */
+            body::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255, 69, 0, 0.1) 0%, transparent 50%), radial-gradient(circle at 40% 80%, rgba(0, 255, 198, 0.1) 0%, transparent 50%);
+                z-index: -1;
+                pointer-events: none;
+            }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Header */
+        h2 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 3rem;
+            color: #FF4500;
+            text-shadow: 0 0 20px rgba(255, 69, 0, 0.5);
+            margin-bottom: 30px;
+            text-align: center;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+            h2::before {
+                content: '\f071';
+                font-family: 'Font Awesome 6 Free';
+                font-weight: 900;
+                color: #FF4500;
+            }
+
+        /* Warning Container */
+        .warning-container {
+            background: rgba(26, 26, 26, 0.9);
+            border: 2px solid rgba(255, 69, 0, 0.4);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 50px rgba(255, 69, 0, 0.2);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+            .warning-container::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: linear-gradient(90deg, #FF4500, #D4AF37, #FF4500);
+                background-size: 200% 100%;
+                animation: shimmer 2s linear infinite;
+            }
+
+        @@keyframes shimmer {
+            0%
+
+        {
+            background-position: -200% 0;
+        }
+
+        100% {
+            background-position: 200% 0;
+        }
+
+        }
+
+        /* Warning Message */
+        p {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            color: #CCCCCC;
+            text-align: center;
+            margin-bottom: 0;
+        }
+
+        strong {
+            color: #D4AF37;
+            font-weight: 600;
+        }
+
+        /* Player Info Display */
+        .player-info {
+            background: rgba(14, 14, 14, 0.8);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .player-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.8rem;
+            color: #D4AF37;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .team-name {
+            font-size: 1.2rem;
+            color: #00FFC6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Form Actions */
+        form {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 160px;
+            justify-content: center;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #FF4500 0%, #CC3300 100%);
+            color: #FFFFFF;
+            box-shadow: 0 5px 15px rgba(255, 69, 0, 0.3);
+        }
+
+            .btn-danger:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px rgba(255, 69, 0, 0.5);
+                background: linear-gradient(135deg, #FF6B35 0%, #FF4500 100%);
+            }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #1A1A1A 0%, #333333 100%);
+            color: #FFFFFF;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+            .btn-secondary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px rgba(212, 175, 55, 0.3);
+                border-color: #D4AF37;
+                background: linear-gradient(135deg, #333333 0%, #1A1A1A 100%);
+            }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Icons */
+        .fas {
+            font-size: 1.1rem;
+        }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .container
+
+        {
+            padding: 20px 15px;
+        }
+
+        .warning-container {
+            padding: 25px;
+            margin: 15px;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        p {
+            font-size: 1.1rem;
+        }
+
+        form {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn {
+            width: 100%;
+            max-width: 250px;
+        }
+
+        .player-name {
+            font-size: 1.5rem;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .team-name {
+            font-size: 1rem;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        }
+
+        /* Hidden input styling */
+        input[type="hidden"] {
+            display: none;
+        }
+
+        /* Danger zone styling */
+        .danger-zone {
+            border: 2px dashed rgba(255, 69, 0, 0.5);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            background: rgba(255, 69, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Delete Player</h2>
+
+        <div class="warning-container">
+            <p>Are you sure you want to delete this player from the tournament?</p>
+
+            <div class="player-info">
+                <div class="player-name">
+                    <i class="fas fa-user"></i>
+                    @Model.Name
+                </div>
+                <div class="team-name">
+                    <i class="fas fa-users"></i>
+                    Team: @(Model.Team?.Name ?? "No Team")
+                </div>
+            </div>
+
+            <div class="danger-zone">
+                <p style="color: #FF4500; font-size: 1rem; margin: 0;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    This action cannot be undone!
+                </p>
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-trash-alt"></i>
+                Yes, Delete
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-times"></i>
+                Cancel
+            </a>
+        </form>
+    </div>
+</body>
+</html>

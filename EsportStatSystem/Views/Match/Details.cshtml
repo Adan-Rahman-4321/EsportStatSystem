@@ -1,0 +1,370 @@
+﻿@model PubgTournament.Models.Match
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Match Details - PUBG Tournament</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue:wght@400&family=Oswald:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0E0E0E 0%, #1A1A1A 100%);
+            color: #FFFFFF;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+            /* Background Effect */
+            body::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255, 69, 0, 0.1) 0%, transparent 50%), radial-gradient(circle at 40% 80%, rgba(0, 255, 198, 0.1) 0%, transparent 50%);
+                z-index: -1;
+                pointer-events: none;
+            }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .match-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(26, 26, 26, 0.8);
+            border-radius: 15px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .match-header::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: linear-gradient(90deg, #D4AF37, #FF4500, #00FFC6, #D4AF37);
+                background-size: 200% 100%;
+                animation: shimmer 3s linear infinite;
+            }
+
+        @@keyframes shimmer {
+            0%
+
+        {
+            background-position: -200% 0;
+        }
+
+        100% {
+            background-position: 200% 0;
+        }
+
+        }
+
+        .match-title {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 3rem;
+            color: #D4AF37;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .match-date {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.3rem;
+            color: #00FFC6;
+            font-weight: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Results Table */
+        .results-container {
+            background: rgba(26, 26, 26, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: transparent;
+        }
+
+            .table thead th {
+                background: linear-gradient(135deg, #D4AF37 0%, #FF4500 100%);
+                color: #FFFFFF;
+                font-family: 'Oswald', sans-serif;
+                font-size: 1.1rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                padding: 15px 20px;
+                text-align: center;
+                border: none;
+                position: relative;
+            }
+
+                .table thead th:first-child {
+                    border-radius: 10px 0 0 10px;
+                }
+
+                .table thead th:last-child {
+                    border-radius: 0 10px 10px 0;
+                }
+
+            .table tbody tr {
+                background: rgba(14, 14, 14, 0.6);
+                border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+                transition: all 0.3s ease;
+            }
+
+                .table tbody tr:hover {
+                    background: rgba(0, 255, 198, 0.1);
+                    transform: translateY(-2px);
+                    box-shadow: 0 5px 15px rgba(0, 255, 198, 0.2);
+                }
+
+            .table tbody td {
+                padding: 18px 20px;
+                font-size: 1rem;
+                color: #FFFFFF;
+                text-align: center;
+                border: none;
+            }
+
+            /* Team Name Special Styling */
+            .table tbody tr td:first-child {
+                font-family: 'Oswald', sans-serif;
+                font-weight: 500;
+                color: #D4AF37;
+                text-align: left;
+                font-size: 1.1rem;
+            }
+
+        /* Placement Badges */
+        .placement-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .placement-1 {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #000;
+        }
+
+        .placement-2 {
+            background: linear-gradient(135deg, #C0C0C0, #A8A8A8);
+            color: #000;
+        }
+
+        .placement-3 {
+            background: linear-gradient(135deg, #CD7F32, #B8860B);
+            color: #FFF;
+        }
+
+        .placement-other {
+            background: rgba(204, 204, 204, 0.2);
+            color: #CCCCCC;
+        }
+
+        /* Kills Display */
+        .kills-count {
+            color: #FF4500;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        /* Points Display */
+        .points-total {
+            color: #00FFC6;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        /* No Results Message */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            background: rgba(26, 26, 26, 0.8);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 69, 0, 0.3);
+        }
+
+        .no-results-icon {
+            font-size: 4rem;
+            color: #FF4500;
+            margin-bottom: 20px;
+        }
+
+        .no-results-text {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.5rem;
+            color: #CCCCCC;
+            font-weight: 300;
+        }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .container
+
+        {
+            padding: 10px;
+        }
+
+        .match-header {
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .match-title {
+            font-size: 2rem;
+        }
+
+        .match-date {
+            font-size: 1rem;
+        }
+
+        .results-container {
+            padding: 15px;
+            overflow-x: auto;
+        }
+
+        .table {
+            min-width: 600px;
+        }
+
+            .table thead th,
+            .table tbody td {
+                padding: 12px 10px;
+                font-size: 0.9rem;
+            }
+
+        }
+
+        @@media (max-width: 480px) {
+            .match-title
+
+        {
+            font-size: 1.5rem;
+        }
+
+        .table thead th,
+        .table tbody td {
+            padding: 10px 8px;
+            font-size: 0.8rem;
+        }
+
+        .placement-badge {
+            width: 30px;
+            height: 30px;
+            font-size: 0.9rem;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="match-header">
+            <h2 class="match-title">
+                <i class="fas fa-trophy"></i>
+                Match Details - Round @Model.RoundNumber
+            </h2>
+            <p class="match-date">
+                <i class="fas fa-calendar-alt"></i>
+                Date: @Model.PlayedAt.ToLocalTime()
+            </p>
+        </div>
+
+        <div class="results-container">
+            @if (Model.Results.Any())
+            {
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-users"></i> Team</th>
+                            <th><i class="fas fa-medal"></i> Placement</th>
+                            <th><i class="fas fa-crosshairs"></i> Kills</th>
+                            <th><i class="fas fa-star"></i> Total Points</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var result in Model.Results.OrderBy(r => r.Placement))
+                        {
+                            <tr>
+                                <td>@result.Team.Name</td>
+                                <td>
+                                    @if (result.Placement == 1)
+                                    {
+                                        <span class="placement-badge placement-1">@result.Placement</span>
+                                    }
+                                    else if (result.Placement == 2)
+                                    {
+                                        <span class="placement-badge placement-2">@result.Placement</span>
+                                    }
+                                    else if (result.Placement == 3)
+                                    {
+                                        <span class="placement-badge placement-3">@result.Placement</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="placement-badge placement-other">@result.Placement</span>
+                                    }
+                                </td>
+                                <td><span class="kills-count">@result.Kills</span></td>
+                                <td><span class="points-total">@result.TotalPoints</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="no-results">
+                    <div class="no-results-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <p class="no-results-text">No results for this match yet.</p>
+                </div>
+            }
+        </div>
+    </div>
+</body>
+</html>

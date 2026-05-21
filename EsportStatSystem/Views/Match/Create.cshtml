@@ -1,0 +1,305 @@
+﻿@model PubgTournament.Models.Match
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Match - PUBG Tournament</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue:wght@400&family=Oswald:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.7.32/sweetalert2.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.7.32/sweetalert2.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0E0E0E 0%, #1A1A1A 100%);
+            color: #FFFFFF;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+            /* Background Effect */
+            body::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255, 69, 0, 0.1) 0%, transparent 50%), radial-gradient(circle at 40% 80%, rgba(0, 255, 198, 0.1) 0%, transparent 50%);
+                z-index: -1;
+                pointer-events: none;
+            }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+        }
+
+        .page-title {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 3.5rem;
+            color: #D4AF37;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+        }
+
+        .page-subtitle {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.2rem;
+            color: #CCCCCC;
+            font-weight: 300;
+        }
+
+        /* Form Container */
+        .form-container {
+            background: rgba(26, 26, 26, 0.8);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 50px rgba(212, 175, 55, 0.1);
+            backdrop-filter: blur(10px);
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .form-container::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: linear-gradient(90deg, #D4AF37, #FF4500, #00FFC6, #D4AF37);
+                background-size: 200% 100%;
+                animation: shimmer 3s linear infinite;
+            }
+
+        @@keyframes shimmer {
+            0%
+
+        {
+            background-position: -200% 0;
+        }
+
+        100% {
+            background-position: 200% 0;
+        }
+
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+            .form-group label {
+                display: flex;
+                align-items: center;
+                font-family: 'Oswald', sans-serif;
+                font-size: 1.1rem;
+                font-weight: 500;
+                color: #D4AF37;
+                margin-bottom: 12px;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+
+                .form-group label i {
+                    margin-right: 10px;
+                    font-size: 1.2rem;
+                    color: #FF4500;
+                }
+
+        .form-control {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(14, 14, 14, 0.8);
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 10px;
+            color: #FFFFFF;
+            font-size: 1rem;
+            font-family: 'Roboto', sans-serif;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+            .form-control:focus {
+                outline: none;
+                border-color: #00FFC6;
+                box-shadow: 0 0 20px rgba(0, 255, 198, 0.3);
+                background: rgba(14, 14, 14, 0.9);
+            }
+
+            .form-control::placeholder {
+                color: #CCCCCC;
+            }
+
+        /* Date Input Styling */
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><path fill="%23D4AF37" d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>');
+            cursor: pointer;
+        }
+
+        /* Validation Messages */
+        .text-danger {
+            color: #FF4500;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: block;
+            font-weight: 500;
+        }
+
+        /* Button */
+        .btn {
+            background: linear-gradient(135deg, #D4AF37 0%, #FF4500 100%);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            color: #FFFFFF;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 30px rgba(212, 175, 55, 0.4);
+            }
+
+            .btn:active {
+                transform: translateY(0);
+            }
+
+            .btn i {
+                margin-right: 10px;
+                font-size: 1.2rem;
+            }
+
+        .btn-success {
+            background: linear-gradient(135deg, #D4AF37 0%, #FF4500 100%);
+        }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .container
+
+        {
+            padding: 15px;
+        }
+
+        .form-container {
+            padding: 25px;
+            margin: 15px;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+        }
+
+        .form-control {
+            padding: 12px 15px;
+        }
+
+        }
+
+        /* Custom SweetAlert2 Styles */
+        .swal2-popup {
+            background: rgba(26, 26, 26, 0.95) !important;
+            border: 1px solid rgba(212, 175, 55, 0.3) !important;
+            color: #FFFFFF !important;
+        }
+
+        .swal2-title {
+            color: #D4AF37 !important;
+            font-family: 'Oswald', sans-serif !important;
+        }
+
+        .swal2-content {
+            color: #CCCCCC !important;
+        }
+
+        .swal2-confirm {
+            background: linear-gradient(135deg, #D4AF37 0%, #FF4500 100%) !important;
+            border: none !important;
+            font-family: 'Oswald', sans-serif !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-crosshairs"></i>
+                CREATE MATCH
+            </h1>
+            <p class="page-subtitle">Set up a new battle for the tournament</p>
+        </div>
+
+        <div class="form-container">
+            <form asp-action="Create" method="post">
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-trophy"></i>
+                        Round Number
+                    </label>
+                    <input asp-for="RoundNumber" class="form-control" placeholder="Enter round number (e.g., 1, 2, 3)" />
+                    <span asp-validation-for="RoundNumber" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-calendar-alt"></i>
+                        Match Date & Time
+                    </label>
+                    <input asp-for="PlayedAt" type="datetime-local" class="form-control" />
+                    <span asp-validation-for="PlayedAt" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save"></i>
+                    Save Match
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

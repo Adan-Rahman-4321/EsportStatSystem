@@ -1,0 +1,684 @@
+﻿@model IEnumerable<PubgTournament.Models.Player>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Players Management - PUBG Tournament</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --bg-primary: #0E0E0E;
+            --bg-secondary: #1A1A1A;
+            --primary-accent: #D4AF37;
+            --secondary-accent: #FF4500;
+            --highlight: #00FFC6;
+            --text-primary: #FFFFFF;
+            --text-secondary: #CCCCCC;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Roboto', sans-serif;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255, 69, 0, 0.1) 0%, transparent 50%), radial-gradient(circle at 40% 80%, rgba(0, 255, 198, 0.05) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .main-title {
+            font-family: 'Bebas Neue', cursive;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            background: linear-gradient(45deg, var(--primary-accent), var(--highlight));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+        }
+
+        .subtitle {
+            font-family: 'Oswald', sans-serif;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stats-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-family: 'Oswald', sans-serif;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            padding: 10px 18px;
+            border-radius: 20px;
+            border: 1px solid var(--primary-accent);
+            color: var(--primary-accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .add-player-btn {
+            background: linear-gradient(135deg, var(--primary-accent), #B8941F);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            color: var(--bg-primary);
+            font-family: 'Oswald', sans-serif;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+
+            .add-player-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(212, 175, 55, 0.5);
+                color: var(--bg-primary);
+                text-decoration: none;
+            }
+
+        .filters-section {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .filters-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+            color: var(--primary-accent);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--bg-primary);
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Oswald', sans-serif;
+        }
+
+            .filter-btn.active {
+                border-color: var(--highlight);
+                color: var(--highlight);
+                background: rgba(0, 255, 198, 0.1);
+            }
+
+            .filter-btn:hover {
+                border-color: var(--primary-accent);
+                color: var(--primary-accent);
+            }
+
+        .players-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .player-card {
+            background: var(--bg-secondary);
+            border: 2px solid transparent;
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .player-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: linear-gradient(135deg, var(--primary-accent), var(--highlight));
+                opacity: 0;
+                transition: opacity 0.3s ease;
+                z-index: -1;
+            }
+
+            .player-card:hover {
+                border-color: var(--highlight);
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(0, 255, 198, 0.2);
+            }
+
+                .player-card:hover::before {
+                    opacity: 0.05;
+                }
+
+        .player-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .player-avatar {
+            flex-shrink: 0;
+            width: 70px;
+            height: 70px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--primary-accent), var(--highlight));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--bg-primary);
+            font-weight: bold;
+            font-family: 'Oswald', sans-serif;
+        }
+
+        .player-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .player-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .player-id {
+            font-size: 0.8rem;
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .team-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .team-badge {
+            background: var(--bg-primary);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-family: 'Oswald', sans-serif;
+        }
+
+        .team-assigned {
+            border: 1px solid var(--highlight);
+            color: var(--highlight);
+        }
+
+        .team-unassigned {
+            border: 1px solid var(--secondary-accent);
+            color: var(--secondary-accent);
+        }
+
+        .player-stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+            .stat-item i {
+                color: var(--primary-accent);
+            }
+
+        .player-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 500;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, var(--secondary-accent), #E63900);
+            color: white;
+        }
+
+            .btn-edit:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 15px rgba(255, 69, 0, 0.4);
+                color: white;
+                text-decoration: none;
+            }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #DC3545, #B02A37);
+            color: white;
+        }
+
+            .btn-delete:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+                color: white;
+                text-decoration: none;
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            border: 2px dashed var(--primary-accent);
+        }
+
+            .empty-state i {
+                font-size: 4rem;
+                color: var(--primary-accent);
+                margin-bottom: 20px;
+            }
+
+            .empty-state h3 {
+                font-family: 'Oswald', sans-serif;
+                font-size: 1.5rem;
+                margin-bottom: 10px;
+                color: var(--text-primary);
+            }
+
+            .empty-state p {
+                color: var(--text-secondary);
+                margin-bottom: 20px;
+            }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .stats-info {
+                justify-content: center;
+            }
+
+            .add-player-btn {
+                justify-content: center;
+            }
+
+            .player-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .player-actions {
+                justify-content: center;
+            }
+
+            .filters-section {
+                padding: 15px;
+            }
+
+            .filter-buttons {
+                justify-content: center;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .player-avatar {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+
+            .player-name {
+                font-size: 1.2rem;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .action-btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+
+            .stat-card {
+                padding: 8px 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <h1 class="main-title">
+                <i class="fas fa-user-friends"></i> PLAYERS MANAGEMENT
+            </h1>
+            <p class="subtitle">Manage your PUBG Tournament Players</p>
+        </div>
+
+        <div class="action-bar">
+            <div class="stats-info">
+                <div class="stat-card">
+                    <i class="fas fa-users"></i>
+                    Total Players: @Model.Count()
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-user-check"></i>
+                    Assigned: @Model.Count(p => p.Team != null)
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-user-times"></i>
+                    Free Agents: @Model.Count(p => p.Team == null)
+                </div>
+            </div>
+            <a asp-action="Create" class="add-player-btn">
+                <i class="fas fa-plus"></i>
+                Add New Player
+            </a>
+        </div>
+
+        <div class="filters-section">
+            <div class="filters-title">
+                <i class="fas fa-filter"></i>
+                Filter Players
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterPlayers('all')">
+                    <i class="fas fa-list"></i> All Players
+                </button>
+                <button class="filter-btn" onclick="filterPlayers('assigned')">
+                    <i class="fas fa-user-check"></i> Assigned to Teams
+                </button>
+                <button class="filter-btn" onclick="filterPlayers('free')">
+                    <i class="fas fa-user-times"></i> Free Agents
+                </button>
+            </div>
+        </div>
+
+        <div class="players-grid">
+            @if (Model.Any())
+            {
+                @foreach (var player in Model)
+                {
+                    <div class="player-card" data-player-status="@(player.Team != null ? "assigned" : "free")">
+                        <div class="player-content">
+                            <div class="player-avatar">
+                                @player.Name?.Substring(0, 1).ToUpper()
+                            </div>
+
+                            <div class="player-info">
+                                <div class="player-name">
+                                    @player.Name
+                                    <span class="player-id">#@player.Id</span>
+                                </div>
+
+                                <div class="team-info">
+                                    @if (player.Team != null)
+                                    {
+                                        <div class="team-badge team-assigned">
+                                            <i class="fas fa-shield-alt"></i>
+                                            @player.Team.Name
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="team-badge team-unassigned">
+                                            <i class="fas fa-user-slash"></i>
+                                            Free Agent
+                                        </div>
+                                    }
+                                </div>
+
+                                <div class="player-stats">
+                                    <div class="stat-item">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <span>Player ID: @player.Id</span>
+                                    </div>
+                                    @if (player.Team != null)
+                                    {
+                                        <div class="stat-item">
+                                            <i class="fas fa-users"></i>
+                                            <span>Team Member</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="stat-item">
+                                            <i class="fas fa-user-plus"></i>
+                                            <span>Available for Assignment</span>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="player-actions">
+                                <a asp-action="Edit" asp-route-id="@player.Id" class="action-btn btn-edit">
+                                    <i class="fas fa-edit"></i>
+                                    Edit
+                                </a>
+                                <a href="javascript:void(0)"
+                                   onclick="confirmDelete('@player.Id', '@player.Name')"
+                                   class="action-btn btn-delete">
+                                    <i class="fas fa-trash-alt"></i>
+                                    Delete
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-user-slash"></i>
+                    <h3>No Players Found</h3>
+                    <p>Start building your tournament by adding your first player!</p>
+                    <a asp-action="Create" class="add-player-btn">
+                        <i class="fas fa-plus"></i>
+                        Create First Player
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <script>
+        // Filter functionality
+        function filterPlayers(type) {
+            const cards = document.querySelectorAll('.player-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+
+            // Update active button
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Filter cards
+            cards.forEach(card => {
+                const status = card.getAttribute('data-player-status');
+
+                switch(type) {
+                    case 'all':
+                        card.style.display = 'block';
+                        break;
+                    case 'assigned':
+                        card.style.display = status === 'assigned' ? 'block' : 'none';
+                        break;
+                    case 'free':
+                        card.style.display = status === 'free' ? 'block' : 'none';
+                        break;
+                }
+            });
+        }
+
+        // SweetAlert for delete confirmation
+        function confirmDelete(playerId, playerName) {
+            Swal.fire({
+                title: 'Delete Player?',
+                text: `Are you sure you want to delete "${playerName}"? This action cannot be undone!`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#DC3545',
+                cancelButtonColor: '#6C757D',
+                confirmButtonText: '<i class="fas fa-trash-alt"></i> Yes, Delete!',
+                cancelButtonText: '<i class="fas fa-times"></i> Cancel',
+                background: '#1A1A1A',
+                color: '#FFFFFF',
+                customClass: {
+                    popup: 'swal-custom-popup',
+                    title: 'swal-custom-title',
+                    content: 'swal-custom-content'
+                }
+                    }).then((result) => {
+                if (result.isConfirmed) {
+                    // Redirect to delete confirmation page on Player controller
+                    window.location.href = '@Url.Action("Delete", "Player")/' + playerId;
+                }
+            });
+        }
+
+        // Success message for player operations
+        function showSuccessMessage(message) {
+            Swal.fire({
+                title: 'Success!',
+                text: message,
+                icon: 'success',
+                confirmButtonColor: '#D4AF37',
+                background: '#1A1A1A',
+                color: '#FFFFFF',
+                timer: 3000,
+                timerProgressBar: true
+            });
+        }
+
+        // Error message for player operations
+        function showErrorMessage(message) {
+            Swal.fire({
+                title: 'Error!',
+                text: message,
+                icon: 'error',
+                confirmButtonColor: '#DC3545',
+                background: '#1A1A1A',
+                color: '#FFFFFF'
+            });
+        }
+
+        // Custom SweetAlert styling
+        const style = document.createElement('style');
+        style.textContent = `
+            .swal-custom-popup {
+                border: 2px solid #D4AF37 !important;
+                border-radius: 15px !important;
+            }
+            .swal-custom-title {
+                font-family: 'Oswald', sans-serif !important;
+                font-weight: 600 !important;
+            }
+            .swal-custom-content {
+                font-family: 'Roboto', sans-serif !important;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Add smooth animations on page load
+        window.addEventListener('load', function() {
+            const cards = document.querySelectorAll('.player-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>
